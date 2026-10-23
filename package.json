@@ -1,0 +1,14 @@
+{
+  "name": "kol_scout",
+  "version": "1.0.0",
+  "private": true,
+  "description": "KOL discovery and evaluation portfolio",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "node server.mjs",
+    "start": "node server.mjs",
+    "check": "node --check server.mjs && node --check app.js && node --check api/chat.mjs && node --check api/live.mjs && node --check api/models.mjs"
+  }
+}

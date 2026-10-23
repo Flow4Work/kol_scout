@@ -1,0 +1,12 @@
+import{createRequire}from'node:module';const require=createRequire('C:/Users/동호/Projects/core-makers/package.json');const{chromium}=require('playwright-core');
+const browser=await chromium.launch({headless:true,executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',args:['--no-sandbox']});
+const page=await browser.newPage();const errors=[];page.on('pageerror',x=>errors.push(x.message));
+await page.goto('http://127.0.0.1:3500/',{waitUntil:'domcontentloaded'});
+await page.waitForFunction(()=>document.querySelectorAll('#rows tr').length===384,{timeout:15000});
+let tw=await page.locator('#rows tr').count();await page.locator('#search').fill('meta.ai');let removedTW=await page.locator('#rows tr').count();await page.locator('[data-region="fixup"]').click();
+await page.waitForFunction(()=>document.querySelectorAll('#rows tr').length===393,{timeout:8000});
+let jp=await page.locator('#rows tr').count();await page.locator('#search').fill('kimkardashian');let removedJP=await page.locator('#rows tr').count();
+let excluded=await page.evaluate(async()=>await(await fetch('/data/excluded-handles.json')).json());
+console.log(JSON.stringify({tw,jp,removedTW,removedJP,excludedTW:excluded.core.length,excludedJP:excluded.fixup.length,errors},null,2));
+await browser.close();
+if(tw!==384||jp!==393||removedTW!==0||removedJP!==0||errors.length)process.exit(1);

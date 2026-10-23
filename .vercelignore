@@ -1,0 +1,13 @@
+/index.html
+/app.js
+/styles.css
+/server.mjs
+/data/
+/README.md
+/*.mjs
+/*.cjs
+/*.png
+/.env*
+/.git/
+/.vercel/
+/node_modules/
