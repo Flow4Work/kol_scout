@@ -3,6 +3,7 @@
   "outputDirectory": "public",
   "buildCommand": null,
   "cleanUrls": true,
+  "crons": [{"path":"/api/review?prune=1","schedule":"0 18 * * *"}],
   "headers": [
     {
       "source": "/(.*)",

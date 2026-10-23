@@ -225,3 +225,5 @@ tbody td{color:#8B93A1}
 @keyframes scout-thinking{0%,100%{box-shadow:0 0 0 0 #eac44f00}50%{box-shadow:0 0 0 4px #eac44f18}}
 @media(max-width:650px){.assistant-message{column-gap:10px}}
 @media(prefers-reduced-motion:reduce){.assistant-message.is-thinking .scout-chat-avatar{animation:none}}
+.activity-note{flex:none;margin:0;padding:7px 15px 0;color:#84909e;font-size:10px;line-height:1.5}
+.activity-warning{flex:none;margin:0;padding:7px 15px;color:#dfb867;font-size:11px;line-height:1.5}

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="color-scheme" content="dark">
+<title>이용 내역 · Scout</title><link rel="icon" href="/assets/scout-eagle.png"><link rel="stylesheet" href="/review.css">
+</head><body>
+<header><a class="brand" href="/"><img src="/assets/scout-eagle.png" width="35" height="35" alt="">Influencer Scout</a><span class="private">관리자 전용</span></header>
+<main>
+ <div class="page-heading"><div><p class="eyebrow">SCOUT ACTIVITY</p><h1>이용 내역</h1><p class="subtitle">Scout에게 보낸 대화와 후보 필터 요청을 확인하세요.</p></div><a class="back" href="/">서비스로 돌아가기 ↗</a></div>
+ <p id="message" class="notice" role="status" hidden></p>
+ <section id="login-panel" class="login-panel" hidden>
+  <div class="lock" aria-hidden="true">↗</div><h2>관리자 확인</h2><p>이용 내역을 보려면 관리자 비밀번호를 입력하세요.</p>
+  <form id="login-form"><label for="password">관리자 비밀번호</label><input id="password" type="password" autocomplete="current-password" maxlength="200" required><button id="login" type="submit">내역 보기 <span aria-hidden="true">→</span></button></form>
+ </section>
+ <section id="records-panel" hidden>
+  <div class="overview"><div><span class="caption">불러온 기록</span><strong id="loaded-count">0<span>건</span></strong></div><div><span class="caption">보관 기간</span><strong>30<span>일</span></strong></div><div><span class="caption">저장 위치</span><strong id="storage" class="storage">—</strong></div></div>
+  <div class="toolbar"><label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="불러온 기록에서 검색" aria-label="불러온 기록 검색"></label><div class="actions"><button id="refresh" type="button">새로고침</button><button id="export" type="button" disabled>CSV 내려받기</button><button id="logout" type="button" class="muted">로그아웃</button></div></div>
+  <div class="table-wrap"><table><thead><tr><th>날짜 · 시간 <small>KST</small></th><th>대략 지역</th><th>보낸 요청</th><th>응답 · 결과</th><th>처리 상태</th></tr></thead><tbody id="records"></tbody></table><div id="empty" class="empty" hidden>아직 기록된 이용 내역이 없습니다.</div></div>
+  <div class="table-footer"><span id="result-count"></span><button id="more" type="button" hidden>이전 기록 더 보기 ↓</button></div>
+  <p class="footnote">지역은 IP 기반 도시 추정치로 실제 위치와 다를 수 있으며, 구·동 단위 주소는 확인하지 않습니다. 요청·답변은 각각 최대 200자만 기록하고 이메일·휴대전화 번호는 가립니다. 원본 IP와 전체 대화는 저장하지 않습니다.</p>
+  <p class="footnote">이 페이지는 Scout 대화·필터 이용 기록입니다. Instagram DM 발송 내역을 의미하지 않습니다. CSV에는 현재 불러온 기록이 포함됩니다. 자동 새로고침은 사용하지 않습니다.</p>
+ </section>
+</main><script src="/review.js" defer></script></body></html>

@@ -1,15 +1,33 @@
 import {getAvailableModels} from './models.mjs';
+import {recordActivity} from '../lib/activity-store.mjs';
+import {sameOrigin} from '../lib/review-auth.mjs';
 const attempts=new Map();
 const windowMs=600_000;
 const maxRequests=8;
-const allowedOrigin=new Set(['https://influencer-scout-ten.vercel.app','http://127.0.0.1:3500','http://localhost:3500']);
 export default async function handler(req,res){
+ const started=Date.now();
+ let body=req.body;
+ if(typeof body==='string'){try{body=JSON.parse(body)}catch{body=null}}
+ const valid=req.method==='POST'&&sameOrigin(req)&&Array.isArray(body?.messages)&&body.messages.length>0&&body.messages.length<=10&&body.messages.every(m=>m&&['user','assistant'].includes(m.role)&&typeof m.content==='string'&&m.content.length>0&&m.content.length<=1600)&&body.messages.at(-1).role==='user';
+ if(!valid)return handleChat(req,res);
+ let code=200;
+ const tracked={
+  setHeader:(name,value)=>res.setHeader(name,value),
+  status(value){code=value;return tracked},
+  async json(payload){
+   const saved=await recordActivity(req,{request:body.messages.at(-1).content,reply:payload.reply||payload.error||'',status:code===200?'success':payload.error||'error',model:body.model||'openrouter/free',elapsedMs:Date.now()-started});
+   res.setHeader('X-Scout-Activity',saved?'saved':'unavailable');
+   return res.status(code).json(payload);
+  }
+ };
+ return handleChat(req,tracked);
+}
+async function handleChat(req,res){
  res.setHeader('Content-Type','application/json; charset=utf-8');
  res.setHeader('Cache-Control','no-store');
  res.setHeader('X-Content-Type-Options','nosniff');
  if(req.method!=='POST'){res.setHeader('Allow','POST');return res.status(405).json({error:'method_not_allowed'});}
- const origin=req.headers.origin;
- if(origin&&!allowedOrigin.has(origin))return res.status(403).json({error:'invalid_origin'});
+ if(!sameOrigin(req))return res.status(403).json({error:'invalid_origin'});
  const key=process.env.SCOUT_OPENROUTER_KEY;
  if(!key)return res.status(503).json({error:'chat_not_configured'});
  const ip=String(req.headers['x-forwarded-for']||req.socket?.remoteAddress||'unknown').split(',')[0].trim().slice(0,100);

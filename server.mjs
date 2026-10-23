@@ -5,8 +5,11 @@ import {fileURLToPath} from 'node:url';
 import handleLive from './api/live.mjs';
 import handleChat from './api/chat.mjs';
 import handleModels from './api/models.mjs';
+import handleReview from './api/review.mjs';
+import handleActivity from './api/activity.mjs';
 const root=path.dirname(fileURLToPath(import.meta.url));
 const allowed=new Map([
+ ['/review','public/review.html'],['/review.html','public/review.html'],['/review.js','public/review.js'],['/review.css','public/review.css'],
  ['/assets/scout-standing.png','public/assets/scout-standing.png'],
  ['/','index.html'],['/index.html','index.html'],['/app.js','app.js'],['/styles.css','styles.css'],['/assets/scout-eagle.png','public/assets/scout-eagle.png'],
  ['/data/core-makers.json','data/core-makers.json'],['/data/fixup.json','data/fixup.json'],['/data/excluded-handles.json','data/excluded-handles.json']
@@ -26,9 +29,9 @@ function loadLocalCredentials(){
      const m=line.match(/^([A-Z_0-9]+)=(.*)$/);
      if(m)kv[m[1]]=m[2].trim().replace(/^['"]|['"]$/g,'');
    }
-   process.env.SCOUT_FIXUP_URL ||= kv.SCOUT_FIXUP_URL||kv.NEXT_PUBLIC_SUPABASE_URL;
-   process.env.SCOUT_FIXUP_SERVICE_KEY ||= kv.SCOUT_FIXUP_SERVICE_KEY||kv.SUPABASE_SERVICE_ROLE_KEY;
-   process.env.SCOUT_OPENROUTER_KEY ||= kv.SCOUT_OPENROUTER_KEY||kv.OPENROUTER_API_KEY;
+   const values={SCOUT_FIXUP_URL:kv.SCOUT_FIXUP_URL||kv.NEXT_PUBLIC_SUPABASE_URL,SCOUT_FIXUP_SERVICE_KEY:kv.SCOUT_FIXUP_SERVICE_KEY||kv.SUPABASE_SERVICE_ROLE_KEY,SCOUT_OPENROUTER_KEY:kv.SCOUT_OPENROUTER_KEY||kv.OPENROUTER_API_KEY};
+   for(const name of ['SCOUT_LOG_ADMIN_PASSWORD','SCOUT_LOG_DIR','CRON_SECRET'])values[name]=kv[name];
+   for(const [name,value] of Object.entries(values))if(value&&!process.env[name])process.env[name]=value;
  }
 }
 loadLocalCredentials();
@@ -37,21 +40,22 @@ http.createServer(async(req,res)=>{
  try{
  const pathname=new URL(req.url||'/', 'http://localhost').pathname;
  res.setHeader('X-Content-Type-Options','nosniff');
- if(pathname==='/api/live'||pathname==='/api/chat'||pathname==='/api/models'){
+ const apiHandlers={'/api/live':handleLive,'/api/chat':handleChat,'/api/models':handleModels,'/api/review':handleReview,'/api/activity':handleActivity};
+ if(apiHandlers[pathname]){
    const facade={
      setHeader:(key,val)=>res.setHeader(key,val),
      status:(code)=>{res.statusCode=code;return facade},
      json:(obj)=>{if(!res.hasHeader('Content-Type'))res.setHeader('Content-Type','application/json; charset=utf-8');res.end(JSON.stringify(obj));return facade}
    };
-   if(pathname==='/api/chat'){
+   if(req.method==='POST'){
      let raw='';
      for await(const chunk of req){
        raw+=chunk.toString();
        if(raw.length>30_000){res.writeHead(413);res.end('Request too large');return;}
      }
      try{req.body=JSON.parse(raw)}catch{res.writeHead(400);res.end('Invalid JSON');return;}
-     await handleChat(req,facade);
-   }else if(pathname==='/api/models'){await handleModels(req,facade);}else{await handleLive(req,facade);}
+   }
+   await apiHandlers[pathname](req,facade);
    return;
  }
  const name=allowed.get(pathname);

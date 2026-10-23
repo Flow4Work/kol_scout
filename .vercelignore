@@ -11,3 +11,7 @@
 /.git/
 /.vercel/
 /node_modules/
+/.local/
+/tests/
+/docs/
+/scripts/

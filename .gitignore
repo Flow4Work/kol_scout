@@ -3,9 +3,12 @@
 !.env.example
 .vercel/
 node_modules/
+.local/
 *.log
 .DS_Store
 Thumbs.db
 /data/backup-*/
 /data/**/backup-*/
 /data/**/removal-audit.json
+
+.env*

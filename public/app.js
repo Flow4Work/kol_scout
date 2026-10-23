@@ -446,6 +446,8 @@ async function sendChat(prompt,overrideCandidates=null){
   changeRegion(filter.region);state.minFollowers=filter.amount;state.sort='followers_desc';draw();
   const count=merged(filter.region).filter(x=>Number(x.followers||0)>=filter.amount).length;
   addMessage('assistant',(filter.region==='fixup'?'일본':'대만')+' 후보 중 팔로워 '+compact(filter.amount)+' 이상 '+number(count)+'명을 목록에 표시했습니다.');
+  fetch('/api/activity',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({request:text,region:filter.region,amount:filter.amount})})
+   .then(response=>{if(!response.ok)showActivityWarning()}).catch(showActivityWarning);
   return;
  }
  state.chatBusy=true;$('#chat-send').disabled=true;
@@ -458,6 +460,7 @@ async function sendChat(prompt,overrideCandidates=null){
  try{
   const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages,candidates,model:state.chatModel})});
   const payload=await response.json();
+  if(response.headers.get('X-Scout-Activity')==='unavailable')showActivityWarning();
   if(!response.ok){
    const errors={rate_limited:'현재 대화 요청 한도에 도달했습니다. 잠시 후 다시 시도해 주세요.',chat_not_configured:'대화 연결 설정을 확인할 수 없습니다.',unsupported_model:'선택한 모델을 사용할 수 없습니다. 모델을 다시 선택해 주세요.'};
    pending.querySelector('.message-body').textContent=errors[payload.error]||'답변을 받아오지 못했습니다. 다시 요청해 주세요.';
@@ -472,6 +475,7 @@ $('#chat-form').addEventListener('submit',event=>{
  event.preventDefault();
  const box=$('#chat-input'),text=box.value;box.value='';sendChat(text);
 });
+function showActivityWarning(){const notice=$('#activity-warning');if(notice)notice.hidden=false}
 const modelPicker=$('#model-picker');
 const modelTrigger=$('#chat-model-trigger');
 const modelMenu=$('#chat-model-menu');
