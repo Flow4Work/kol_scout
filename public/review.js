@@ -52,6 +52,6 @@ function csvCell(value){let text=String(value??'');if(/^\s*[=+@-]/.test(text))te
 $('#export').addEventListener('click',()=>{
  const rows=[['일시 (한국 시간)','대략 지역','유형','요청 (최대 200자)','응답·결과 (최대 200자)','상태','모델','처리시간(ms)'],...entries.map(item=>{const when=dateParts(item.createdAt);return [when.date+' '+when.hour,item.region?.label,item.kind,item.request,item.reply,item.status,item.model,item.elapsedMs]})];
  const url=URL.createObjectURL(new Blob(['\ufeff'+rows.map(row=>row.map(csvCell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));
- const link=document.createElement('a');link.href=url;link.download='scout-activity-'+dateParts(new Date().toISOString()).date+'.csv';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ const link=document.createElement('a');link.href=url;link.download='scout-activity-'+dateParts(new Date().toISOString()).date+'.csv';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
 });
 load();
